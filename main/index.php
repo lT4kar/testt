@@ -1,154 +1,66 @@
 <?php
-require_once ("class/DBController.php");
-require_once ("class/Student.php");
-require_once ("class/Attendance.php");
-$user_role = 'admin';
-$db_handle = new DBController();
+session_start(); // بداية الجلسة
 
-$action = "";
-if (! empty($_GET["action"])) {
-    $action = $_GET["action"];
-}
-switch ($action) {
-    case "attendance-add":
-        if (isset($_POST['add'])) {
-            $attendance = new Attendance();
-            
-            $attendance_timestamp = strtotime($_POST["attendance_date"]);
-            $attendance_date = date("Y-m-d", $attendance_timestamp);
-            
-            if(!empty($_POST["student_id"])) {
-                $attendance->deleteAttendanceByDate($attendance_date);
-                foreach($_POST["student_id"] as $k=> $student_id) {
-                    $present = 0;
-                    $absent = 0;
-                    
-                    if($_POST["attendance-$student_id"] == "present") {
-                        $present = 1;
-                    }
-                    else if($_POST["attendance-$student_id"] == "absent") {
-                        $absent = 1;
-                    }
-                    
-                    $attendance->addAttendance($attendance_date, $student_id, $present, $absent);
-                }
-            }
-            header("Location: index.php?action=attendance");
-        }
-        $student = new Student();
-        $studentResult = $student->getAllStudent();
-        require_once "attendance-add.php";
-        break;
-    
-    case "attendance-edit":
-        $attendance_date = $_GET["date"];
-        $attendance = new Attendance();
-        if (isset($_POST['add'])) {
-            $attendance->deleteAttendanceByDate($attendance_date);
-            if(!empty($_POST["student_id"])) {
-                foreach($_POST["student_id"] as $k=> $student_id) {
-                    $present = 0;
-                    $absent = 0;
-                    
-                    if($_POST["attendance-$student_id"] == "present") {
-                        $present = 1;
-                    }
-                    else if($_POST["attendance-$student_id"] == "absent") {
-                        $absent = 1;
-                    }
-                    
-                    $attendance->addAttendance($attendance_date, $student_id, $present, $absent);
-                }
-            }
-            header("Location: index.php?action=attendance");
-        }
-        
-        $result = $attendance->getAttendanceByDate($attendance_date);
-        
-        $student = new Student();
-        $studentResult = $student->getAllStudent();
-        require_once "attendance-edit.php";
-        break;
-    
-    case "attendance-delete":
-        $attendance_date = $_GET["date"];
-        $attendance = new Attendance();
-        $attendance->deleteAttendanceByDate($attendance_date);
-        
-        $result = $attendance->getAttendance();
-        require_once "attendance.php";
-        break;
-    
-    case "attendance":
-        $attendance = new Attendance();
-        $result = $attendance->getAttendance();
-        require_once "attendance.php";
-        break;
-    
-    case "student-add":
-        if (isset($_POST['add'])) {
-            $name = $_POST['name'];
-            $roll_number = $_POST['roll_number'];
-            $dob = "";
-            if ($_POST["dob"]) {
-                $dob_timestamp = strtotime($_POST["dob"]);
-                $dob = date("Y-m-d", $dob_timestamp);
-            }
-            $class = $_POST['class'];
-            
-            $student = new Student();
-            $insertId = $student->addStudent($name, $roll_number, $dob, $class);
-            if (empty($insertId)) {
-                $response = array(
-                    "message" => "Problem in Adding New Record",
-                    "type" => "error"
-                );
-            } else {
-                header("Location: index.php");
-            }
-        }
-        require_once "student-add.php";
-        break;
-    
-    case "student-edit":
-        $student_id = $_GET["id"];
-        $student = new Student();
-        
-        if (isset($_POST['add'])) {
-            $name = $_POST['name'];
-            $roll_number = $_POST['roll_number'];
-            $dob = "";
-            if ($_POST["dob"]) {
-                $dob_timestamp = strtotime($_POST["dob"]);
-                $dob = date("Y-m-d", $dob_timestamp);
-            }
-            $class = $_POST['class'];
-            
-            $student->editStudent($name, $roll_number, $dob, $class, $student_id);
-            
-            header("Location: index.php");
-        }
-        
-        $result = $student->getStudentById($student_id);
-        require_once "student-edit.php";
-        break;
-    
-    case "student-delete":
-        $student_id = $_GET["id"];
-        $student = new Student();
-        
-        $student->deleteStudent($student_id);
-        
-        $result = $student->getAllStudent();
-        require_once "student.php";
-        break;
-    
-    default:
-        $student = new Student();
-        $result = $student->getAllStudent();
-        require_once "student.php";
-        break;
-		
-}
+$host = 'localhost';
+$user = 'root';
+$pass = '';
+$db   = 'crud_example';
 
+$conn = new mysqli($host, $user, $pass, $db);
+if ($conn->connect_error) die("Connection failed: " . $conn->connect_error);
+
+$msg = '';
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    $identifier = trim($_POST['identifier']); // يوزر أو ايميل
+    $password   = trim($_POST['password']);
+
+    $stmt = $conn->prepare("SELECT id, username, email, password, role FROM tbl_users WHERE username = ? OR email = ? LIMIT 1");
+    $stmt->bind_param("ss", $identifier, $identifier);
+    $stmt->execute();
+    $res = $stmt->get_result();
+
+    if ($row = $res->fetch_assoc()) {
+        if ($password === $row['password']) { // نص واضح كما طلبت
+            // تخزين البيانات في الجلسة
+            $_SESSION['user_id']   = $row['id'];
+            $_SESSION['username']  = $row['username'];
+            $_SESSION['user_role'] = $row['role'];
+
+            // توجيه حسب الدور
+            if ($row['role'] === 'admin') {
+                header("Location: index2.php");
+                exit();
+            } else { // user
+                header("Location: index2.php?action=attendance");
+                exit();
+            }
+        } else {
+            $msg = "كلمة المرور غير صحيحة";
+        }
+    } else {
+        $msg = "المستخدم غير موجود";
+    }
+    $stmt->close();
+}
 ?>
+<!doctype html>
+<html lang="ar">
+<head>
+<meta charset="utf-8">
+<title>تسجيل دخول</title>
+</head>
+<body>
+<h2>تسجيل دخول</h2>
+
+<?php if ($msg !== '') echo "<p style='color:red;'>$msg</p>"; ?>
+
+<form method="post">
+  <label>اسم المستخدم أو الإيميل: <input name="identifier" required></label><br><br>
+  <label>كلمة المرور: <input name="password" type="text" required></label><br><br>
+  <button type="submit">دخول</button>
+</form>
+
+<a href="register.php">تسجيل حساب جديد </a>
+
+</body>
+</html>

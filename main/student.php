@@ -1,6 +1,6 @@
 <?php require_once "header.php"; ?>
     <div style="text-align: right; margin: 20px 0px 10px;">
-        <a id="btnAddAction" href="index.php?action=student-add"><img src="web/image/icon-add.png" />Add Student</a>
+        <a id="btnAddAction" href="index2.php?action=student-add"><img src="image/icon-add.png" />Add Student</a>
     </div>
     <div id="toys-grid">
         <table cellpadding="10" cellspacing="1">
@@ -25,12 +25,12 @@
                     <td><?php echo $result[$k]["dob"]; ?></td>
                     <td><?php echo $result[$k]["class"]; ?></td>
                     <td><a class="btnEditAction"
-                        href="index.php?action=student-edit&id=<?php echo $result[$k]["id"]; ?>">
-                        <img src="web/image/icon-edit.png" />
+                        href="index2.php?action=student-edit&id=<?php echo $result[$k]["id"]; ?>">
+                        <img src="image/icon-edit.png" />
                         </a>
                         <a class="btnDeleteAction" 
-                        href="index.php?action=student-delete&id=<?php echo $result[$k]["id"]; ?>">
-                        <img src="web/image/icon-delete.png" />
+                        href="index2.php?action=student-delete&id=<?php echo $result[$k]["id"]; ?>">
+                        <img src="image/icon-delete.png" />
                         </a>
                     </td>
                 </tr>

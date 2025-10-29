@@ -7,17 +7,20 @@ $username  = $_SESSION['username']  ?? 'Guest';
 <html>
 <head>
 <title>How to Create PHP Crud using OOPS and MySQLi</title>
-<link href="web/css/style.css" rel="stylesheet">
+<link href="style.css" rel="stylesheet">
 </head>
 <body>
 <h2> How to Create PHP Crud using OOPS and MySQLi </h2>
 <div>
-<p><?php echo htmlspecialchars($user_role); ?>!</p>
+<p style="color:green; font-weight:bold;">
+    <?php echo htmlspecialchars($user_role); ?>!
+</p>
+
 
 <?php if ($user_role === 'admin') { ?>
     <ul class="menu-list">
-        <li><a href="index.php">Student</a></li>
-        <li><a href="index.php?action=attendance">Attendance</a></li>
+        <li><a href="index2.php">Student</a></li>
+        <li><a href="index2.php?action=attendance">Attendance</a></li>
         <li><a href="logout.php" style="color:red;">Logout</a></li>
     </ul>
 <?php } else { ?>

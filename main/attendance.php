@@ -11,7 +11,7 @@ if (isset($_GET['action']) && $_GET['action'] === 'attendance-add' && $user_role
         $absent     = intval($_POST['absent']);
         $date       = $_POST['attendance_date'];
         $conn->query("INSERT INTO tbl_attendance (student_id,present,absent,attendance_date) VALUES ($student_id,$present,$absent,'$date')");
-        header("Location: index.php");
+        header("Location: index2.php");
         exit();
     }
     $students = $conn->query("SELECT * FROM tbl_student")->fetch_all(MYSQLI_ASSOC);
@@ -30,7 +30,7 @@ if (isset($_GET['action']) && $_GET['action'] === 'attendance-add' && $user_role
         <label>Date: <input type="date" name="attendance_date" required></label><br><br>
         <button type="submit">حفظ</button>
     </form>
-    <a href="index.php">رجوع</a>
+    <a href="index2.php">رجوع</a>
     <?php
     exit();
 }
@@ -39,7 +39,7 @@ if (isset($_GET['action']) && $_GET['action'] === 'attendance-add' && $user_role
 if (isset($_GET['action']) && $_GET['action'] === 'attendance-delete' && $user_role === 'admin') {
     $date = $_GET['date'];
     $conn->query("DELETE FROM tbl_attendance WHERE attendance_date='$date'");
-    header("Location: index.php");
+    header("Location: index2.php");
     exit();
 }
 
@@ -49,7 +49,7 @@ if (isset($_GET['action']) && $_GET['action'] === 'attendance-edit' && $user_rol
         $present = intval($_POST['present']);
         $absent  = intval($_POST['absent']);
         $conn->query("UPDATE tbl_attendance SET present=$present, absent=$absent WHERE attendance_date='$date'");
-        header("Location: index.php");
+        header("Location: index2.php");
         exit();
     }
     $row = $conn->query("SELECT * FROM tbl_attendance WHERE attendance_date='$date' LIMIT 1")->fetch_assoc();
@@ -60,7 +60,7 @@ if (isset($_GET['action']) && $_GET['action'] === 'attendance-edit' && $user_rol
         <label>Absent: <input type="number" name="absent" value="<?php echo $row['absent']; ?>"></label><br><br>
         <button type="submit">تعديل</button>
     </form>
-    <a href="index.php">رجوع</a>
+    <a href="index2.php">رجوع</a>
     <?php
     exit();
 }
@@ -75,8 +75,8 @@ $result = $conn->query("
 
 <div style="text-align: right; margin: 20px 0px 10px;">
 <?php if ($user_role === 'admin') { ?>
-    <a id="btnAddAction" href="index.php?action=attendance-add">
-        <img src="web/image/icon-add.png" />Add Attendance
+    <a id="btnAddAction" href="index2.php?action=attendance-add">
+        <img src="image/icon-add.png" />Add Attendance
     </a>
 <?php } ?>
 </div>
@@ -105,8 +105,8 @@ $result = $conn->query("
                 <td><?php echo $row['absent']; ?></td>
                 <?php if ($user_role === 'admin') { ?>
                 <td>
-                    <a href="index.php?action=attendance-edit&date=<?php echo $row['attendance_date']; ?>"><img src="web/image/icon-edit.png" /></a>
-                    <a href="index.php?action=attendance-delete&date=<?php echo $row['attendance_date']; ?>"><img src="web/image/icon-delete.png" /></a>
+                    <a href="index2.php?action=attendance-edit&date=<?php echo $row['attendance_date']; ?>"><img src="image/icon-edit.png" /></a>
+                    <a href="index2.php?action=attendance-delete&date=<?php echo $row['attendance_date']; ?>"><img src="image/icon-delete.png" /></a>
                 </td>
                 <?php } ?>
             </tr>
